@@ -101,7 +101,7 @@ func receber_dano(dano: int) -> void:
 	vida_alterada.emit(vida)
 
 	# modulate tinge temporariamente o sprite de vermelho.
-	sprite.modulate = Color(0.936, 0.395, 0.135, 1.0)
+	sprite.modulate = Color(0.937, 0.0, 0.133, 1.0)
 	# await pausa somente esta função até o timer criado terminar.
 	await get_tree().create_timer(0.15).timeout
 	sprite.modulate = Color.WHITE

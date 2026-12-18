@@ -5,6 +5,11 @@ extends Node2D
 @onready var botao_reiniciar = $CanvasLayer/Control/BotaoReiniciar
 @onready var jogador = $zeca/CharacterBody2D
 @onready var barra_vida = $CanvasLayer/Control/ProgressBar
+@onready var coracoes = [
+	$CanvasLayer/Control/Coracoes/Coracao1,
+	$CanvasLayer/Control/Coracoes/Coracao2,
+	$CanvasLayer/Control/Coracoes/Coracao3
+]
 
 # Esta fase não usa estrelas; o valor zero mantém a estrutura reutilizável.
 const QUANTIDADE_ESTRELAS := 0
@@ -18,6 +23,8 @@ var gerador := RandomNumberGenerator.new()
 
 # --- Início da fase ---
 func _ready() -> void:
+	# Faz o clique do botão chamar o reinício desta fase.
+	botao_reiniciar.pressed.connect(_on_botao_reiniciar_pressed)
 	# Conecta o sinal do jogador à função que atualiza a barra de vida.
 	jogador.vida_alterada.connect(atualizar_vida)
 	atualizar_vida(jogador.vida)
@@ -88,7 +95,8 @@ func criar_estrelas() -> void:
 
 # Recebe a vida enviada pelo sinal vida_alterada e atualiza o ProgressBar.
 func atualizar_vida(vida_atual: int) -> void:
-	barra_vida.value = vida_atual
+	for i in coracoes.size():
+		coracoes[i].visible = i < vida_atual
 
 #faz o botao REINICIAR resetar a cena
 func _on_botao_reiniciar_pressed() -> void:

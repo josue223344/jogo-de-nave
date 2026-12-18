@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://7yvgivvfev3m"]
+
+[ext_resource type="Texture2D" uid="uid://dnbwfsl4sc3bn" path="res://map/coraçao.png" id="1_idnqc"]
+
+[node name="CanvasLayer" type="CanvasLayer" unique_id=494080443]
+
+[node name="Control" type="Control" parent="." unique_id=231339178]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Coracoes" type="HBoxContainer" parent="Control" unique_id=329693319]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 605.0
+offset_right = 113.0
+offset_bottom = 637.0
+
+[node name="Coracao1" type="TextureRect" parent="Control/Coracoes" unique_id=1302135836]
+layout_mode = 2
+texture = ExtResource("1_idnqc")
+
+[node name="Coracao2" type="TextureRect" parent="Control/Coracoes" unique_id=811085293]
+layout_mode = 2
+texture = ExtResource("1_idnqc")
+
+[node name="Coracao3" type="TextureRect" parent="Control/Coracoes" unique_id=483410441]
+layout_mode = 2
+texture = ExtResource("1_idnqc")
+
+[node name="BotaoReiniciar" type="Button" parent="Control" unique_id=1046357062]
+layout_mode = 0
+offset_left = 384.0
+offset_top = 240.0
+offset_right = 460.8
+offset_bottom = 272.0
+scale = Vector2(5, 5)
+text = "RESETAR"

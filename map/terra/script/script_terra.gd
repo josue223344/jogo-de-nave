@@ -5,6 +5,11 @@ extends Node2D
 @onready var botao_reiniciar = $CanvasLayer/Control/BotaoReiniciar
 @onready var jogador = $zeca/CharacterBody2D
 @onready var barra_vida = $CanvasLayer/Control/ProgressBar
+@onready var coracoes = [
+	$CanvasLayer/Control/Coracoes/Coracao1,
+	$CanvasLayer/Control/Coracoes/Coracao2,
+	$CanvasLayer/Control/Coracoes/Coracao3
+]
 
 # Define quantos elementos do cenário da Terra serão criados para o fundo.
 const QUANTIDADE_ELEMENTOS := 14
@@ -28,6 +33,8 @@ var fundo_degrade := GradientTexture2D.new()
 
 # --- Início da fase ---
 func _ready() -> void:
+	# Faz o clique do botão chamar o reinício desta fase.
+	botao_reiniciar.pressed.connect(_on_botao_reiniciar_pressed)
 	# Cria o degradê uma vez, quando a fase é iniciada.
 	var degrade := Gradient.new()
 	degrade.colors = PackedColorArray([
@@ -134,7 +141,8 @@ func criar_elementos_terra() -> void:
 
 # Recebe a vida enviada pelo sinal vida_alterada e atualiza o ProgressBar.
 func atualizar_vida(vida_atual: int) -> void:
-	barra_vida.value = vida_atual
+	for i in coracoes.size():
+		coracoes[i].visible = i < vida_atual
 
 #faz o botao REINICIAR resetar a cena
 func _on_botao_reiniciar_pressed() -> void:
