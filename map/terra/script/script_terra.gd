@@ -2,25 +2,29 @@
 extends Node2D
 
 # @onready procura cada nó somente quando esta cena já está pronta.
+@onready var menu_pause = $CanvasLayer/Control/MenuPause
+@onready var botao_continuar = $CanvasLayer/Control/MenuPause/VBoxContainer/BotaoContinuar
+@onready var botao_principal = $CanvasLayer/Control/MenuPause/VBoxContainer/BotaoPrincipal
 @onready var botao_reiniciar = $CanvasLayer/Control/BotaoReiniciar
 @onready var jogador = $zeca/CharacterBody2D
-@onready var barra_vida = $CanvasLayer/Control/ProgressBar
 @onready var coracoes = [
 	$CanvasLayer/Control/Coracoes/Coracao1,
 	$CanvasLayer/Control/Coracoes/Coracao2,
-	$CanvasLayer/Control/Coracoes/Coracao3
-]
+	$CanvasLayer/Control/Coracoes/Coracao3]
 
-# Define quantos elementos do cenário da Terra serão criados para o fundo.
-const QUANTIDADE_ELEMENTOS := 14
+# Define quantos objetos decorativos serão criados para o fundo.
+const QUANTIDADE_ELEMENTOS := 30
+const VELOCIDADE_CENARIO := 50.0
+const MARGEM_ENTRE_ELEMENTOS := 16.0
+
+enum TipoElemento { ARVORE, CARRO, CASA, PISTA }
 
 # Texturas reutilizadas do cenário da Terra.
 const TEXTURAS_TERRA: Array[Texture2D] = [
 	preload("res://map/terra/textura/C1_arvore.png"),
 	preload("res://map/terra/textura/C1_carro.png"),
 	preload("res://map/terra/textura/C1_casa.png"),
-	preload("res://map/terra/textura/C1_pista.png")
-]
+	preload("res://map/terra/textura/C1_pista.png")]
 
 # elementos_terra guarda posição, velocidade, escala e imagem de cada objeto.
 var elementos_terra: Array[Dictionary] = []
@@ -33,6 +37,9 @@ var fundo_degrade := GradientTexture2D.new()
 
 # --- Início da fase ---
 func _ready() -> void:
+	botao_continuar.pressed.connect(_on_botao_continuar_pressed)
+	botao_principal.pressed.connect(_on_botao_principal_pressed)
+	menu_pause.hide()
 	# Faz o clique do botão chamar o reinício desta fase.
 	botao_reiniciar.pressed.connect(_on_botao_reiniciar_pressed)
 	# Cria o degradê uma vez, quando a fase é iniciada.
@@ -60,15 +67,7 @@ func _ready() -> void:
 
 # _process roda a cada quadro; delta é o tempo passado desde o quadro anterior.
 func _process(delta: float) -> void:
-	# Confere o tamanho da janela para saber quando um objeto saiu da tela.
-	var tamanho_tela := get_viewport_rect().size
-	for elemento in elementos_terra:
-		elemento["posicao"].y += elemento["velocidade"] * delta
-		if elemento["posicao"].y > tamanho_tela.y + elemento["altura"]:
-			elemento["posicao"] = Vector2(
-				gerador.randf_range(0.0, tamanho_tela.x),
-				-elemento["altura"]
-			)
+	atualizar_elementos_terra(delta)
 
 	# Redesenha os elementos na nova posição.
 	queue_redraw()
@@ -91,55 +90,100 @@ func _draw() -> void:
 # --- Criação dos elementos do cenário terrestre ---
 func criar_elementos_terra() -> void:
 	elementos_terra.clear()
-	# Espalha os objetos pela área visível.
 	var tamanho_tela := get_viewport_rect().size
 
-	for indice in QUANTIDADE_ELEMENTOS:
-		var indice_textura := gerador.randi_range(0, TEXTURAS_TERRA.size() - 1)
-		var textura: Texture2D = TEXTURAS_TERRA[indice_textura]
+	criar_pistas(tamanho_tela.y)
 
-		var posicao_x: float
-		var velocidade: float
-		var escala: float
+	for _indice in QUANTIDADE_ELEMENTOS:
+		var tipo := gerador.randi_range(TipoElemento.ARVORE, TipoElemento.CASA)
+		elementos_terra.append(criar_elemento(tipo, gerador.randf_range(0.0, tamanho_tela.y)))
 
-		# 0 = árvore: lados da tela
-		if indice_textura == 0:
-			posicao_x = [110.0, 1040.0][gerador.randi_range(0, 1)]
-			velocidade = 50.0
-			escala = 1
+# Empilha segmentos de pista, cobrindo a tela inteira sem espaços ou movimento.
+func criar_pistas(altura_tela: float) -> void:
+	var textura_pista: Texture2D = TEXTURAS_TERRA[TipoElemento.PISTA]
+	var tamanho_pista := textura_pista.get_size()
+	var posicao_y := -tamanho_pista.y / 2.0
 
-		# 1 = carro: somente no centro, onde fica a pista
-		elif indice_textura == 1:
-			posicao_x = gerador.randf_range(470.0, 680.0)
-			velocidade = 50.0
-			escala = 1
-
-		# 2 = casa: laterais, mais perto do centro que as árvores
-		elif indice_textura == 2:
-			posicao_x = [260.0, 890.0][gerador.randi_range(0, 1)]
-			velocidade = 50.0
-			escala = 1
-
-		# 3 = pista: sempre centralizada
-		else:
-			posicao_x = 576.0
-			velocidade = 50.0
-			escala = 1.0
-
-		var tamanho := textura.get_size() * escala
-
+	while posicao_y < altura_tela + tamanho_pista.y / 2.0:
 		elementos_terra.append({
-			"posicao": Vector2(
-				posicao_x,
-				gerador.randf_range(0.0, tamanho_tela.y)
-			),
-			"velocidade": velocidade,
-			"textura": textura,
-			"tamanho": tamanho,
-			"altura": tamanho.y
+			"tipo": TipoElemento.PISTA,
+			"posicao": Vector2(576.0, posicao_y),
+			"velocidade": 0.0,
+			"movel": false,
+			"textura": textura_pista,
+			"tamanho": tamanho_pista,
+			"altura": tamanho_pista.y
 		})
+		posicao_y += tamanho_pista.y
 
-# Recebe a vida enviada pelo sinal vida_alterada e atualiza o ProgressBar.
+# Cria um objeto decorativo e registra seu tipo para ele manter a faixa correta.
+func criar_elemento(tipo: int, posicao_y: float) -> Dictionary:
+	var textura: Texture2D = TEXTURAS_TERRA[tipo]
+	var tamanho := textura.get_size()
+
+	return {
+		"tipo": tipo,
+		"posicao": encontrar_posicao_livre(tipo, posicao_y, tamanho),
+		"velocidade": VELOCIDADE_CENARIO,
+		"movel": true,
+		"textura": textura,
+		"tamanho": tamanho,
+		"altura": tamanho.y
+	}
+
+# Define a faixa horizontal permitida para cada tipo de objeto.
+func sortear_posicao_x(tipo: int) -> float:
+	match tipo:
+		TipoElemento.ARVORE:
+			return [110.0, 1040.0][gerador.randi_range(0, 1)]
+		TipoElemento.CARRO:
+			return gerador.randf_range(470.0, 680.0)
+		TipoElemento.CASA:
+			return [260.0, 890.0][gerador.randi_range(0, 1)]
+		TipoElemento.PISTA:
+			return 576.0
+	return 0.0
+
+# Procura uma posição que não encoste em outro objeto decorativo.
+func encontrar_posicao_livre(tipo: int, posicao_y: float, tamanho: Vector2) -> Vector2:
+	var posicao := Vector2(sortear_posicao_x(tipo), posicao_y)
+
+	for _tentativa in 30:
+		if posicao_esta_livre(posicao, tamanho):
+			return posicao
+		posicao = Vector2(sortear_posicao_x(tipo), posicao.y - tamanho.y - MARGEM_ENTRE_ELEMENTOS)
+
+	return posicao
+
+func posicao_esta_livre(posicao: Vector2, tamanho: Vector2) -> bool:
+	var area_nova := Rect2(posicao - tamanho / 2.0, tamanho).grow(MARGEM_ENTRE_ELEMENTOS / 2.0)
+
+	for elemento in elementos_terra:
+		if not elemento["movel"]:
+			continue
+		var tamanho_existente: Vector2 = elemento["tamanho"]
+		var area_existente := Rect2(elemento["posicao"] - tamanho_existente / 2.0, tamanho_existente)
+		if area_nova.intersects(area_existente):
+			return false
+
+	return true
+
+# Move os elementos e reaproveita cada um quando ele sai pela parte inferior.
+func atualizar_elementos_terra(delta: float) -> void:
+	var altura_tela := get_viewport_rect().size.y
+
+	for elemento in elementos_terra:
+		if not elemento["movel"]:
+			continue
+		elemento["posicao"].y += elemento["velocidade"] * delta
+		if elemento["posicao"].y > altura_tela + elemento["altura"]:
+			elemento["posicao"] = encontrar_posicao_livre(
+				elemento["tipo"],
+				-elemento["altura"],
+				elemento["tamanho"]
+			)
+
+# Recebe a vida enviada pelo sinal vida_alterada e atualiza os corações.
 func atualizar_vida(vida_atual: int) -> void:
 	for i in coracoes.size():
 		coracoes[i].visible = i < vida_atual
@@ -147,3 +191,25 @@ func atualizar_vida(vida_atual: int) -> void:
 #faz o botao REINICIAR resetar a cena
 func _on_botao_reiniciar_pressed() -> void:
 	get_tree().reload_current_scene()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if get_tree().paused:
+			continuar_jogo()
+		else:
+			pausar_jogo()
+
+func pausar_jogo() -> void:
+	get_tree().paused = true
+	menu_pause.show()
+
+func continuar_jogo() -> void:
+	get_tree().paused = false
+	menu_pause.hide()
+
+func _on_botao_continuar_pressed() -> void:
+	continuar_jogo()
+
+func _on_botao_principal_pressed() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://map/seleçao de nivel/menu_fase.tscn")

@@ -7,15 +7,15 @@
 [node name="Control" type="Control" parent="." unique_id=231339178]
 layout_mode = 3
 anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+offset_right = 1152.0
+offset_bottom = 648.0
 
 [node name="Coracoes" type="HBoxContainer" parent="Control" unique_id=329693319]
 layout_mode = 0
-offset_left = 15.0
-offset_top = 605.0
-offset_right = 113.0
-offset_bottom = 637.0
+offset_left = 10.0
+offset_top = 615.0
+offset_right = 108.0
+offset_bottom = 647.0
 
 [node name="Coracao1" type="TextureRect" parent="Control/Coracoes" unique_id=1302135836]
 layout_mode = 2
@@ -37,3 +37,34 @@ offset_right = 460.8
 offset_bottom = 272.0
 scale = Vector2(5, 5)
 text = "RESETAR"
+
+[node name="MenuPause" type="Control" parent="Control" unique_id=1119873986]
+process_mode = 3
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+
+[node name="FundoEscuro" type="ColorRect" parent="Control/MenuPause" unique_id=1482744321]
+custom_minimum_size = Vector2(1152, 648)
+layout_mode = 0
+color = Color(0.63, 0.63, 0.63, 1)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/MenuPause" unique_id=1837537536]
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+alignment = 1
+
+[node name="Titulo" type="Label" parent="Control/MenuPause/VBoxContainer" unique_id=1917515904]
+modulate = Color(0, 0, 0, 1)
+layout_mode = 2
+text = "PAUSADO"
+horizontal_alignment = 1
+
+[node name="BotaoContinuar" type="Button" parent="Control/MenuPause/VBoxContainer" unique_id=1577330655]
+layout_mode = 2
+text = "CONTINUAR"
+
+[node name="BotaoPrincipal" type="Button" parent="Control/MenuPause/VBoxContainer" unique_id=214989811]
+layout_mode = 2
+text = "MENU PRINCIPAL"

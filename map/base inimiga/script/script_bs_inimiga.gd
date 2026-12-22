@@ -2,17 +2,18 @@
 extends Node2D
 
 # @onready procura cada nó somente quando esta cena já está pronta.
+@onready var menu_pause = $CanvasLayer/Control/MenuPause
+@onready var botao_continuar = $CanvasLayer/Control/MenuPause/VBoxContainer/BotaoContinuar
+@onready var botao_principal = $CanvasLayer/Control/MenuPause/VBoxContainer/BotaoPrincipal
 @onready var botao_reiniciar = $CanvasLayer/Control/BotaoReiniciar
 @onready var jogador = $zeca/CharacterBody2D
-@onready var barra_vida = $CanvasLayer/Control/ProgressBar
 @onready var coracoes = [
 	$CanvasLayer/Control/Coracoes/Coracao1,
 	$CanvasLayer/Control/Coracoes/Coracao2,
-	$CanvasLayer/Control/Coracoes/Coracao3
-]
+	$CanvasLayer/Control/Coracoes/Coracao3]
 
 # Esta fase não usa estrelas; o valor zero mantém a estrutura reutilizável.
-const QUANTIDADE_ESTRELAS := 0
+const QUANTIDADE_ESTRELAS := 90
 #estrelas: guarda os dados de cada estrela, como posição, velocidade, tamanho e cor.
 var estrelas: Array[Dictionary] = []
 #gerador: escolhe valores aleatórios para que as estrelas apareçam em lugares diferentes.
@@ -23,6 +24,9 @@ var gerador := RandomNumberGenerator.new()
 
 # --- Início da fase ---
 func _ready() -> void:
+	botao_continuar.pressed.connect(_on_botao_continuar_pressed)
+	botao_principal.pressed.connect(_on_botao_principal_pressed)
+	menu_pause.hide()
 	# Faz o clique do botão chamar o reinício desta fase.
 	botao_reiniciar.pressed.connect(_on_botao_reiniciar_pressed)
 	# Conecta o sinal do jogador à função que atualiza a barra de vida.
@@ -101,3 +105,25 @@ func atualizar_vida(vida_atual: int) -> void:
 #faz o botao REINICIAR resetar a cena
 func _on_botao_reiniciar_pressed() -> void:
 	get_tree().reload_current_scene()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if get_tree().paused:
+			continuar_jogo()
+		else:
+			pausar_jogo()
+
+func pausar_jogo() -> void:
+	get_tree().paused = true
+	menu_pause.show()
+
+func continuar_jogo() -> void:
+	get_tree().paused = false
+	menu_pause.hide()
+
+func _on_botao_continuar_pressed() -> void:
+	continuar_jogo()
+
+func _on_botao_principal_pressed() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://map/seleçao de nivel/menu_fase.tscn")
